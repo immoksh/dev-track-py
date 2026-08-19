@@ -1,7 +1,7 @@
 {
   "info": {
     "name": "DevTrack API",
-    "description": "DevTrack \u2014 issue tracker backend.\n\nEvery endpoint, with success and failure cases. Requests named FAIL are expected to return 4xx; that is the correct result.\n\nSETUP: start the server with `python manage.py runserver`, then run this collection top to bottom \u2014 reporters are created before the issues that reference them.\n\nRE-RUNNING: IDs are fixed, and the API rejects duplicates, so a second run returns 400 on the create requests. Reset the store first:\n    echo '[]' > reporters.json && echo '[]' > issues.json",
+    "description": "DevTrack \u2014 issue tracker backend.\n\nEvery endpoint, with success and failure cases. Requests named FAIL are expected to return 4xx; that is the correct result.\n\nSETUP: start the server with `python manage.py runserver`, then run this collection top to bottom \u2014 reporters are created before the issues that reference them.\n\nRE-RUNNING: IDs are fixed, and the API rejects duplicates, so a second run returns 400 on the create requests. Reset the store first:\n    echo '[]' > data/reporters.json && echo '[]' > data/issues.json",
     "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
   },
   "variable": [

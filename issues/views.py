@@ -1,15 +1,22 @@
-"""Function-based views backed by JSON file storage."""
+"""API views built with Django REST Framework.
+
+Records are plain Python objects from issues.models persisted to JSON files —
+there is no ORM model here, so DRF is used for its request parsing, content
+negotiation and Response rendering rather than for ModelSerializers.
+"""
 import json
 
 from django.conf import settings
-from django.http import JsonResponse
-from django.views.decorators.csrf import csrf_exempt
-from django.views.decorators.http import require_http_methods
+from rest_framework import status
+from rest_framework.decorators import api_view
+from rest_framework.exceptions import ParseError
+from rest_framework.response import Response
 
 from issues.models import Reporter, Issue, CriticalIssue, LowPriorityIssue
 
-REPORTERS_FILE = settings.BASE_DIR / 'reporters.json'
-ISSUES_FILE = settings.BASE_DIR / 'issues.json'
+DATA_DIR = settings.BASE_DIR / 'data'
+REPORTERS_FILE = DATA_DIR / 'reporters.json'
+ISSUES_FILE = DATA_DIR / 'issues.json'
 
 
 def read_records(path):
@@ -21,15 +28,20 @@ def read_records(path):
 
 
 def write_records(path, records):
+    path.parent.mkdir(parents=True, exist_ok=True)
     with open(path, 'w') as f:
         json.dump(records, f, indent=2)
 
 
 def parse_body(request):
-    """Parse the JSON request body, raising ValueError if it is malformed."""
+    """Return the request body as a dict.
+
+    DRF parses JSON into request.data; a malformed body raises ParseError on
+    access, which is converted here so every failure shares one error shape.
+    """
     try:
-        data = json.loads(request.body)
-    except json.JSONDecodeError:
+        data = request.data
+    except ParseError:
         raise ValueError('Request body must be valid JSON')
     if not isinstance(data, dict):
         raise ValueError('Request body must be a JSON object')
@@ -50,8 +62,11 @@ def parse_id(raw, label):
         raise ValueError(f'{label} must be an integer')
 
 
-@csrf_exempt
-@require_http_methods(['GET', 'POST'])
+def error(message, code=status.HTTP_400_BAD_REQUEST):
+    return Response({'error': message}, status=code)
+
+
+@api_view(['GET', 'POST'])
 def reporters(request):
     if request.method == 'POST':
         return create_reporter(request)
@@ -70,38 +85,34 @@ def create_reporter(request):
         )
         reporter.validate()
     except ValueError as exc:
-        return JsonResponse({'error': str(exc)}, status=400)
+        return error(str(exc))
 
     records = read_records(REPORTERS_FILE)
     if any(record['id'] == reporter.id for record in records):
-        return JsonResponse(
-            {'error': f'Reporter with id {reporter.id} already exists'},
-            status=400,
-        )
+        return error(f'Reporter with id {reporter.id} already exists')
 
     records.append(reporter.to_dict())
     write_records(REPORTERS_FILE, records)
-    return JsonResponse(reporter.to_dict(), status=201)
+    return Response(reporter.to_dict(), status=status.HTTP_201_CREATED)
 
 
 def get_reporters(request):
     records = read_records(REPORTERS_FILE)
 
-    if request.GET.get('id') is not None:
+    if request.query_params.get('id') is not None:
         try:
-            reporter_id = parse_id(request.GET.get('id'), 'id')
+            reporter_id = parse_id(request.query_params.get('id'), 'id')
         except ValueError as exc:
-            return JsonResponse({'error': str(exc)}, status=400)
+            return error(str(exc))
         for record in records:
             if record['id'] == reporter_id:
-                return JsonResponse(record, status=200)
-        return JsonResponse({'error': 'Reporter not found'}, status=404)
+                return Response(record, status=status.HTTP_200_OK)
+        return error('Reporter not found', status.HTTP_404_NOT_FOUND)
 
-    return JsonResponse(records, safe=False, status=200)
+    return Response(records, status=status.HTTP_200_OK)
 
 
-@csrf_exempt
-@require_http_methods(['GET', 'POST'])
+@api_view(['GET', 'POST'])
 def issues(request):
     if request.method == 'POST':
         return create_issue(request)
@@ -132,44 +143,38 @@ def create_issue(request):
             issue = Issue(**fields)
         issue.validate()
     except ValueError as exc:
-        return JsonResponse({'error': str(exc)}, status=400)
+        return error(str(exc))
 
     records = read_records(ISSUES_FILE)
     if any(record['id'] == issue.id for record in records):
-        return JsonResponse(
-            {'error': f'Issue with id {issue.id} already exists'},
-            status=400,
-        )
+        return error(f'Issue with id {issue.id} already exists')
 
     records.append(issue.to_dict())
     write_records(ISSUES_FILE, records)
 
     response_data = issue.to_dict()
     response_data['message'] = issue.describe()
-    return JsonResponse(response_data, status=201)
+    return Response(response_data, status=status.HTTP_201_CREATED)
 
 
 def get_issues(request):
     records = read_records(ISSUES_FILE)
 
-    if request.GET.get('id') is not None:
+    if request.query_params.get('id') is not None:
         try:
-            issue_id = parse_id(request.GET.get('id'), 'id')
+            issue_id = parse_id(request.query_params.get('id'), 'id')
         except ValueError as exc:
-            return JsonResponse({'error': str(exc)}, status=400)
+            return error(str(exc))
         for record in records:
             if record['id'] == issue_id:
-                return JsonResponse(record, status=200)
-        return JsonResponse({'error': 'Issue not found'}, status=404)
+                return Response(record, status=status.HTTP_200_OK)
+        return error('Issue not found', status.HTTP_404_NOT_FOUND)
 
-    status = request.GET.get('status')
-    if status is not None:
-        if status not in Issue.ALLOWED_STATUSES:
-            return JsonResponse(
-                {'error': 'Status must be one of: '
-                          + ', '.join(Issue.ALLOWED_STATUSES)},
-                status=400,
-            )
-        records = [record for record in records if record['status'] == status]
+    issue_status = request.query_params.get('status')
+    if issue_status is not None:
+        if issue_status not in Issue.ALLOWED_STATUSES:
+            return error('Status must be one of: '
+                         + ', '.join(Issue.ALLOWED_STATUSES))
+        records = [r for r in records if r['status'] == issue_status]
 
-    return JsonResponse(records, safe=False, status=200)
+    return Response(records, status=status.HTTP_200_OK)

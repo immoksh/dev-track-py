@@ -3,27 +3,28 @@
 A minimal backend API for tracking engineering issues. Engineers file bugs, set
 priorities, and track status — a stripped-down GitHub Issues.
 
-Built with Django (function-based views + `JsonResponse`). Records are modelled
-as plain Python classes and persisted to two JSON files, so there is no database
-and no migrations to run.
+Built with Django and Django REST Framework (function-based `@api_view` views).
+Records are modelled as plain Python classes and persisted to two JSON files, so
+there is no database and no migrations to run.
 
 ---
 
 ## How to run the project
 
-**Requirements:** Python 3.13 and Django (already installed in the bundled
-`.venv`).
+**Requirements:** Python 3.13, Django 6.1 and Django REST Framework 3.18.
+No database — records live in JSON files.
 
 ```bash
 # 1. from the project root
 cd dev-track-py
 
-# 2. activate the virtual environment
+# 2. create and activate a virtual environment
+python3 -m venv .venv
 source .venv/bin/activate          # macOS / Linux
 # .venv\Scripts\activate           # Windows
 
-# 3. (only if you are not using the bundled venv)
-pip install django
+# 3. install dependencies
+pip install -r requirements.txt
 
 # 4. start the server
 python manage.py runserver
@@ -31,12 +32,12 @@ python manage.py runserver
 
 The API is then live at **`http://127.0.0.1:8000/api/`**.
 
-No `migrate` step is needed — data lives in `reporters.json` and `issues.json`
-at the project root. Both start as `[]` and are created automatically if
+No `migrate` step is needed — data lives in `data/reporters.json` and
+`data/issues.json`. Both start as `[]` and are created automatically if
 missing. To wipe all data, reset them:
 
 ```bash
-echo '[]' > reporters.json && echo '[]' > issues.json
+echo '[]' > data/reporters.json && echo '[]' > data/issues.json
 ```
 
 ### Testing in Postman
@@ -58,10 +59,35 @@ them. Because IDs are fixed and the API rejects duplicates, a second run returns
 400 on the create requests; reset the store first:
 
 ```bash
-echo '[]' > reporters.json && echo '[]' > issues.json
+echo '[]' > data/reporters.json && echo '[]' > data/issues.json
 ```
 
 For POST requests the body is already set to **raw → JSON**.
+
+---
+
+## Dependencies
+
+`requirements.txt` pins a single package:
+
+```
+Django==6.1
+djangorestframework==3.18.0
+```
+
+Django REST Framework provides the API layer in `issues/views.py` —
+`@api_view`, `Response`, and `request.data`.
+
+DRF is used here for its HTTP plumbing, not its serializers. Because records are
+plain Python objects persisted to JSON rather than ORM models, there is nothing
+for a `ModelSerializer` to wrap; validation stays in `Reporter.validate()` and
+`Issue.validate()`. What DRF does contribute:
+
+- `request.data` parses the JSON body, so views never call `json.loads`
+- `Response` renders dicts *and* lists without the `safe=False` dance
+- `@api_view(['GET', 'POST'])` returns 405 on other verbs automatically
+- no `@csrf_exempt` needed — `@api_view` handles CSRF for non-session clients
+- a browsable HTML API at the same URLs when opened in a browser
 
 ---
 
@@ -70,8 +96,9 @@ For POST requests the body is already set to **raw → JSON**.
 ```
 dev-track-py/
 ├── manage.py
-├── reporters.json          # data store for reporters
-├── issues.json             # data store for issues
+├── data/
+│   ├── reporters.json      # data store for reporters
+│   └── issues.json         # data store for issues
 ├── devtrack/               # project package
 │   ├── settings.py         # 'issues' registered in INSTALLED_APPS
 │   └── urls.py             # includes issues/urls.py under /api/
@@ -137,7 +164,7 @@ Base URL: `http://127.0.0.1:8000/api`
 
 | Method | Endpoint                | What it does                                        |
 | ------ | ----------------------- | --------------------------------------------------- |
-| `POST` | `/api/reporters/`       | Creates a reporter. Validates name and email, rejects duplicate IDs, appends to `reporters.json`. Returns **201**. |
+| `POST` | `/api/reporters/`       | Creates a reporter. Validates name and email, rejects duplicate IDs, appends to `data/reporters.json`. Returns **201**. |
 | `GET`  | `/api/reporters/`       | Returns every reporter as a JSON array. **200**.    |
 | `GET`  | `/api/reporters/?id=1`  | Returns the single reporter with that ID, or **404** if no match. |
 
@@ -242,7 +269,7 @@ call `validate()`, and translate a raised `ValueError` into a 400.
 try:
     issue.validate()
 except ValueError as exc:
-    return JsonResponse({'error': str(exc)}, status=400)
+    return Response({'error': str(exc)}, status=status.HTTP_400_BAD_REQUEST)
 ```
 
 **Why:** the status filter on `GET /api/issues/?status=` needs the same list of
