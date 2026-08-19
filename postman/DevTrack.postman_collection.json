@@ -1,0 +1,1246 @@
+{
+  "info": {
+    "name": "DevTrack API",
+    "description": "DevTrack \u2014 issue tracker backend.\n\nEvery endpoint, with success and failure cases. Requests named FAIL are expected to return 4xx; that is the correct result.\n\nSETUP: start the server with `python manage.py runserver`, then run this collection top to bottom \u2014 reporters are created before the issues that reference them.\n\nRE-RUNNING: IDs are fixed, and the API rejects duplicates, so a second run returns 400 on the create requests. Reset the store first:\n    echo '[]' > reporters.json && echo '[]' > issues.json",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://127.0.0.1:8000/api",
+      "type": "string"
+    }
+  ],
+  "item": [
+    {
+      "name": "Reporters",
+      "item": [
+        {
+          "name": "Create Reporter - Asha (201)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"status is 201\", function () {",
+                  "    pm.response.to.have.status(201);",
+                  "});",
+                  "",
+                  "pm.test(\"returns the created reporter\", function () {",
+                  "    const b = pm.response.json(); pm.expect(b.id).to.eql(1);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/reporters/",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "reporters",
+                ""
+              ]
+            },
+            "description": "Happy path. Validates name + email via Reporter.validate().",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"id\": 1,\n  \"name\": \"Asha Rao\",\n  \"email\": \"asha@example.com\",\n  \"team\": \"backend\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Create Reporter - Dev (201)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"status is 201\", function () {",
+                  "    pm.response.to.have.status(201);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/reporters/",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "reporters",
+                ""
+              ]
+            },
+            "description": "",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"id\": 2,\n  \"name\": \"Dev Patel\",\n  \"email\": \"dev@example.com\",\n  \"team\": \"frontend\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Create Reporter - Priya (201)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"status is 201\", function () {",
+                  "    pm.response.to.have.status(201);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/reporters/",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "reporters",
+                ""
+              ]
+            },
+            "description": "",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"id\": 3,\n  \"name\": \"Priya Nair\",\n  \"email\": \"priya@example.com\",\n  \"team\": \"devops\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Get All Reporters (200)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"status is 200\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "pm.test(\"returns an array of 3\", function () {",
+                  "    const b = pm.response.json(); pm.expect(b).to.have.lengthOf(3);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/reporters/",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "reporters",
+                ""
+              ]
+            },
+            "description": "Returns every reporter as a JSON array."
+          },
+          "response": []
+        },
+        {
+          "name": "Get Reporter by ID (200)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"status is 200\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "pm.test(\"returns Asha\", function () {",
+                  "    const b = pm.response.json(); pm.expect(b.name).to.eql('Asha Rao');",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/reporters/?id=1",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "reporters",
+                ""
+              ],
+              "query": [
+                {
+                  "key": "id",
+                  "value": "1"
+                }
+              ]
+            },
+            "description": "Single lookup via ?id=."
+          },
+          "response": []
+        },
+        {
+          "name": "FAIL Get Reporter - unknown ID (404)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"status is 404\", function () {",
+                  "    pm.response.to.have.status(404);",
+                  "});",
+                  "",
+                  "pm.test(\"error is 'Reporter not found'\", function () {",
+                  "    const b = pm.response.json(); pm.expect(b.error).to.eql('Reporter not found');",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/reporters/?id=99",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "reporters",
+                ""
+              ],
+              "query": [
+                {
+                  "key": "id",
+                  "value": "99"
+                }
+              ]
+            },
+            "description": "No record with that ID."
+          },
+          "response": []
+        },
+        {
+          "name": "FAIL Create Reporter - invalid email (400)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"status is 400\", function () {",
+                  "    pm.response.to.have.status(400);",
+                  "});",
+                  "",
+                  "pm.test(\"error is 'Invalid email'\", function () {",
+                  "    const b = pm.response.json(); pm.expect(b.error).to.eql('Invalid email');",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/reporters/",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "reporters",
+                ""
+              ]
+            },
+            "description": "Email has no '@'.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"id\": 9,\n  \"name\": \"Bad Email\",\n  \"email\": \"not-an-email\",\n  \"team\": \"devops\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "FAIL Create Reporter - empty name (400)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"status is 400\", function () {",
+                  "    pm.response.to.have.status(400);",
+                  "});",
+                  "",
+                  "pm.test(\"error is 'Name cannot be empty'\", function () {",
+                  "    const b = pm.response.json(); pm.expect(b.error).to.eql('Name cannot be empty');",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/reporters/",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "reporters",
+                ""
+              ]
+            },
+            "description": "Name is empty.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"id\": 9,\n  \"name\": \"\",\n  \"email\": \"x@example.com\",\n  \"team\": \"devops\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "FAIL Create Reporter - duplicate ID (400)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"status is 400\", function () {",
+                  "    pm.response.to.have.status(400);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/reporters/",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "reporters",
+                ""
+              ]
+            },
+            "description": "ID 1 already exists.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"id\": 1,\n  \"name\": \"Clash\",\n  \"email\": \"c@example.com\",\n  \"team\": \"backend\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "FAIL Create Reporter - missing field (400)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"status is 400\", function () {",
+                  "    pm.response.to.have.status(400);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/reporters/",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "reporters",
+                ""
+              ]
+            },
+            "description": "'team' is absent from the body.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"id\": 9,\n  \"name\": \"No Team\",\n  \"email\": \"n@example.com\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        }
+      ],
+      "description": "POST and GET /api/reporters/"
+    },
+    {
+      "name": "Issues",
+      "item": [
+        {
+          "name": "Create Issue - critical (201)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"status is 201\", function () {",
+                  "    pm.response.to.have.status(201);",
+                  "});",
+                  "",
+                  "pm.test(\"message comes from CriticalIssue\", function () {",
+                  "    const b = pm.response.json(); pm.expect(b.message).to.include('[URGENT]');",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/issues/",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "issues",
+                ""
+              ]
+            },
+            "description": "critical -> CriticalIssue.describe() lands in 'message'.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"id\": 1,\n  \"title\": \"Login button not working on mobile\",\n  \"description\": \"Users on iOS 17 cannot tap the login button\",\n  \"status\": \"open\",\n  \"priority\": \"critical\",\n  \"reporter_id\": 1\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Create Issue - low (201)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"status is 201\", function () {",
+                  "    pm.response.to.have.status(201);",
+                  "});",
+                  "",
+                  "pm.test(\"message comes from LowPriorityIssue\", function () {",
+                  "    const b = pm.response.json(); pm.expect(b.message).to.include('low priority');",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/issues/",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "issues",
+                ""
+              ]
+            },
+            "description": "low -> LowPriorityIssue.describe().",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"id\": 2,\n  \"title\": \"Typo in footer\",\n  \"description\": \"Copyright year is wrong\",\n  \"status\": \"open\",\n  \"priority\": \"low\",\n  \"reporter_id\": 2\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Create Issue - medium (201)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"status is 201\", function () {",
+                  "    pm.response.to.have.status(201);",
+                  "});",
+                  "",
+                  "pm.test(\"message comes from base Issue\", function () {",
+                  "    const b = pm.response.json(); pm.expect(b.message).to.eql('Slow dashboard load [medium]');",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/issues/",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "issues",
+                ""
+              ]
+            },
+            "description": "medium -> base Issue.describe().",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"id\": 3,\n  \"title\": \"Slow dashboard load\",\n  \"description\": \"Takes 6s on first paint\",\n  \"status\": \"in_progress\",\n  \"priority\": \"medium\",\n  \"reporter_id\": 1\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Create Issue - high (201)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"status is 201\", function () {",
+                  "    pm.response.to.have.status(201);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/issues/",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "issues",
+                ""
+              ]
+            },
+            "description": "high -> base Issue.describe().",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"id\": 4,\n  \"title\": \"Retry storm on webhook\",\n  \"description\": \"Exponential backoff missing\",\n  \"status\": \"resolved\",\n  \"priority\": \"high\",\n  \"reporter_id\": 2\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Get All Issues (200)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"status is 200\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "pm.test(\"returns an array of 4\", function () {",
+                  "    const b = pm.response.json(); pm.expect(b).to.have.lengthOf(4);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/issues/",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "issues",
+                ""
+              ]
+            },
+            "description": "Full list."
+          },
+          "response": []
+        },
+        {
+          "name": "Get Issue by ID (200)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"status is 200\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "pm.test(\"returns issue 1\", function () {",
+                  "    const b = pm.response.json(); pm.expect(b.id).to.eql(1);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/issues/?id=1",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "issues",
+                ""
+              ],
+              "query": [
+                {
+                  "key": "id",
+                  "value": "1"
+                }
+              ]
+            },
+            "description": "Single lookup via ?id=."
+          },
+          "response": []
+        },
+        {
+          "name": "Filter Issues by status=open (200)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"status is 200\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "pm.test(\"both open issues returned\", function () {",
+                  "    const b = pm.response.json(); pm.expect(b).to.have.lengthOf(2);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/issues/?status=open",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "issues",
+                ""
+              ],
+              "query": [
+                {
+                  "key": "status",
+                  "value": "open"
+                }
+              ]
+            },
+            "description": "Only open issues."
+          },
+          "response": []
+        },
+        {
+          "name": "Filter Issues by status=in_progress (200)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"status is 200\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "pm.test(\"one in_progress issue\", function () {",
+                  "    const b = pm.response.json(); pm.expect(b).to.have.lengthOf(1);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/issues/?status=in_progress",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "issues",
+                ""
+              ],
+              "query": [
+                {
+                  "key": "status",
+                  "value": "in_progress"
+                }
+              ]
+            },
+            "description": null
+          },
+          "response": []
+        },
+        {
+          "name": "Filter Issues by status=closed - empty (200)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"status is 200\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "pm.test(\"empty array\", function () {",
+                  "    const b = pm.response.json(); pm.expect(b).to.have.lengthOf(0);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/issues/?status=closed",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "issues",
+                ""
+              ],
+              "query": [
+                {
+                  "key": "status",
+                  "value": "closed"
+                }
+              ]
+            },
+            "description": "No closed issues yet: an empty array, still 200."
+          },
+          "response": []
+        },
+        {
+          "name": "FAIL Get Issue - unknown ID (404)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"status is 404\", function () {",
+                  "    pm.response.to.have.status(404);",
+                  "});",
+                  "",
+                  "pm.test(\"error is 'Issue not found'\", function () {",
+                  "    const b = pm.response.json(); pm.expect(b.error).to.eql('Issue not found');",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/issues/?id=99",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "issues",
+                ""
+              ],
+              "query": [
+                {
+                  "key": "id",
+                  "value": "99"
+                }
+              ]
+            },
+            "description": "No record with that ID."
+          },
+          "response": []
+        },
+        {
+          "name": "FAIL Create Issue - empty title (400)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"status is 400\", function () {",
+                  "    pm.response.to.have.status(400);",
+                  "});",
+                  "",
+                  "pm.test(\"error is 'Title cannot be empty'\", function () {",
+                  "    const b = pm.response.json(); pm.expect(b.error).to.eql('Title cannot be empty');",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/issues/",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "issues",
+                ""
+              ]
+            },
+            "description": "Issue.validate() rejects an empty title.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"id\": 9,\n  \"title\": \"\",\n  \"description\": \"No title given\",\n  \"status\": \"open\",\n  \"priority\": \"low\",\n  \"reporter_id\": 1\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "FAIL Create Issue - invalid status (400)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"status is 400\", function () {",
+                  "    pm.response.to.have.status(400);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/issues/",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "issues",
+                ""
+              ]
+            },
+            "description": "'pending' is not one of the four allowed statuses.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"id\": 9,\n  \"title\": \"Bad status\",\n  \"description\": \"d\",\n  \"status\": \"pending\",\n  \"priority\": \"low\",\n  \"reporter_id\": 1\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "FAIL Create Issue - invalid priority (400)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"status is 400\", function () {",
+                  "    pm.response.to.have.status(400);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/issues/",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "issues",
+                ""
+              ]
+            },
+            "description": "'urgent' is not one of the four allowed priorities.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"id\": 9,\n  \"title\": \"Bad priority\",\n  \"description\": \"d\",\n  \"status\": \"open\",\n  \"priority\": \"urgent\",\n  \"reporter_id\": 1\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "FAIL Create Issue - duplicate ID (400)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"status is 400\", function () {",
+                  "    pm.response.to.have.status(400);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/issues/",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "issues",
+                ""
+              ]
+            },
+            "description": "ID 1 already exists.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"id\": 1,\n  \"title\": \"Clash\",\n  \"description\": \"d\",\n  \"status\": \"open\",\n  \"priority\": \"low\",\n  \"reporter_id\": 1\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "FAIL Create Issue - missing field (400)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"status is 400\", function () {",
+                  "    pm.response.to.have.status(400);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/issues/",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "issues",
+                ""
+              ]
+            },
+            "description": "'description' is absent from the body.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"id\": 9,\n  \"title\": \"No description\",\n  \"status\": \"open\",\n  \"priority\": \"low\",\n  \"reporter_id\": 1\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "FAIL Create Issue - malformed JSON (400)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"status is 400\", function () {",
+                  "    pm.response.to.have.status(400);",
+                  "});",
+                  "",
+                  "pm.test(\"error mentions JSON\", function () {",
+                  "    const b = pm.response.json(); pm.expect(b.error).to.include('JSON');",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/issues/",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "issues",
+                ""
+              ]
+            },
+            "description": "Body is not parseable JSON.",
+            "body": {
+              "mode": "raw",
+              "raw": "{not json",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "FAIL Filter Issues - unknown status (400)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"status is 400\", function () {",
+                  "    pm.response.to.have.status(400);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/issues/?status=bogus",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "issues",
+                ""
+              ],
+              "query": [
+                {
+                  "key": "status",
+                  "value": "bogus"
+                }
+              ]
+            },
+            "description": "Filtering by a status outside the allowed four."
+          },
+          "response": []
+        }
+      ],
+      "description": "POST and GET /api/issues/"
+    }
+  ]
+}
